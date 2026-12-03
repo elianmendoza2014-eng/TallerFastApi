@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Detección Facial</title>
+    <!-- Cargamos Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cargamos Face-API.js para la detección en vivo en el navegador -->
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+    <style>
+        /* Ocultar/Mostrar pestañas */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-center p-6 font-sans">
+
+    <!-- Contenedor Principal -->
+    <div class="w-full max-w-4xl bg-slate-800 rounded-xl shadow-2xl overflow-hidden border border-slate-700">
+        
+        <!-- Encabezado -->
+        <div class="p-6 border-b border-slate-700 text-center">
+            <h1 class="text-2xl font-bold tracking-wide">Sistema de <span class="text-emerald-400">Detección Facial</span></h1>
+            <p class="text-slate-400 mt-2 text-sm">Híbrido: Python Backend (Foto) + Face-API Frontend (Cámara)</p>
+        </div>
+
+        <!-- Botones de Pestañas -->
+        <div class="flex border-b border-slate-700">
+            <button onclick="switchTab('foto')" id="btn-foto" class="flex-1 py-4 font-bold bg-slate-700 text-emerald-400 transition-colors">
+                1. Fotografía Procesada
+            </button>
+            <button onclick="switchTab('camara')" id="btn-camara" class="flex-1 py-4 font-bold bg-slate-800 text-slate-400 hover:text-white transition-colors">
+                2. Cámara en Vivo (RT)
+            </button>
+        </div>
+
+        <!-- PESTAÑA 1: FOTOGRAFÍA ESTÁTICA (INTACTA, NO SE ARRUINA) -->
+        <div id="tab-foto" class="tab-content active p-8 text-center">
+            <h2 class="text-lg font-semibold text-slate-300 mb-6">Análisis estático completado por OpenCV (Python)</h2>
+            
+            <div class="bg-slate-900 p-4 rounded-lg border border-slate-600 inline-block">
+                <!-- Aquí cargamos la imagen que Python ya procesó exitosamente -->
+                <img src="resultado.jpg" alt="Rostros detectados" class="max-w-full h-auto rounded shadow-lg border-2 border-emerald-500">
+            </div>
+        </div>
+
+        <!-- PESTAÑA 2: CÁMARA EN VIVO (CON IA EN EL NAVEGADOR) -->
+        <div id="tab-camara" class="tab-content p-8 text-center">
+            <h2 class="text-lg font-semibold text-slate-300 mb-6">Detección facial en tiempo real</h2>
+            
+            <!-- Contenedor del video (relative para posicionar los recuadros encima) -->
+            <div id="video-container" class="relative bg-black border border-slate-600 rounded-lg max-w-2xl mx-auto flex justify-center items-center overflow-hidden min-h-[360px]">
+                
+                <!-- Mensaje inicial -->
+                <div id="cam-placeholder" class="flex flex-col items-center p-10">
+                    <svg class="w-16 h-16 text-emerald-500 mb-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                    <p class="text-slate-300 font-medium">La cámara está apagada</p>
+                </div>
+
+                <!-- Video real -->
+                <video id="webcam" autoplay muted playsinline class="w-full h-auto hidden"></video>
+            </div>
+            
+            <!-- Controles de cámara -->
+            <div class="mt-6 flex justify-center space-x-4">
+                <button id="btn-iniciar-camara" onclick="iniciarCamara()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-3 rounded-lg font-semibold shadow-lg transition-all">
+                    Encender Cámara e IA
+                </button>
+                <button id="btn-detener-camara" onclick="detenerCamara()" class="bg-red-500 hover:bg-red-600 text-white px-8 py-3 rounded-lg font-semibold shadow-lg transition-all hidden">
+                    Apagar Cámara
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts de interactividad e Inteligencia Artificial -->
+    <script>
+        // --- 1. LÓGICA DE PESTAÑAS ---
+        function switchTab(tab) {
+            document.getElementById('tab-foto').classList.remove('active');
+            document.getElementById('tab-camara').classList.remove('active');
+            document.getElementById('btn-foto').className = "flex-1 py-4 font-bold bg-slate-800 text-slate-400 hover:text-white transition-colors";
+            document.getElementById('btn-camara').className = "flex-1 py-4 font-bold bg-slate-800 text-slate-400 hover:text-white transition-colors";
+
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById('btn-' + tab).className = "flex-1 py-4 font-bold bg-slate-700 text-emerald-400 transition-colors";
+
+            // Si salimos de la pestaña de cámara, la apagamos para no gastar recursos
+            if(tab === 'foto') detenerCamara();
+        }
+
+        // --- 2. LÓGICA DE CÁMARA Y DETECCIÓN EN NAVEGADOR ---
+        const video = document.getElementById('webcam');
+        const videoContainer = document.getElementById('video-container');
+        const btnIniciar = document.getElementById('btn-iniciar-camara');
+        const btnDetener = document.getElementById('btn-detener-camara');
+        const placeholder = document.getElementById('cam-placeholder');
+        
+        let streamActivo = null;
+        let bucleDeteccion = null;
+
+        async function iniciarCamara() {
+            btnIniciar.innerText = "Cargando modelo de IA...";
+            btnIniciar.disabled = true;
+            btnIniciar.classList.add('opacity-50', 'cursor-not-allowed');
+
+            try {
+                // 1. Cargar el modelo de IA desde la red (Tarda un par de segundos la primera vez)
+                await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/');
+
+                // 2. Pedir permiso para la cámara web
+                streamActivo = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = streamActivo;
+                
+                // 3. Cambiar la interfaz
+                placeholder.classList.add('hidden');
+                video.classList.remove('hidden');
+                btnIniciar.classList.add('hidden');
+                btnDetener.classList.remove('hidden');
+
+                // Restaurar botón por si se apaga y prende luego
+                btnIniciar.innerText = "Encender Cámara e IA";
+                btnIniciar.disabled = false;
+                btnIniciar.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            } catch (error) {
+                console.error(error);
+                alert("No se pudo acceder a la cámara o cargar la IA. Verifica los permisos.");
+                btnIniciar.innerText = "Encender Cámara e IA";
+                btnIniciar.disabled = false;
+                btnIniciar.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // 4. Cuando el video empiece a reproducirse, iniciar el análisis cuadro por cuadro
+        video.addEventListener('play', () => {
+            bucleDeteccion = setInterval(async () => {
+                // Analizar el cuadro actual del video
+                const detecciones = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions());
+                
+                // Limpiar recuadros amarillos del cuadro anterior
+                document.querySelectorAll('.recuadro-ia').forEach(caja => caja.remove());
+                
+                // Ajustar las coordenadas detectadas al tamaño visible del video en pantalla
+                const tamanoVisual = { width: video.clientWidth, height: video.clientHeight };
+                const deteccionesAjustadas = faceapi.resizeResults(detecciones, tamanoVisual);
+                
+                // Dibujar los recuadros amarillos
+                deteccionesAjustadas.forEach(rostro => {
+                    const caja = document.createElement('div');
+                    // Clases para el recuadro amarillo (bordes, sombra, y absoluto)
+                    caja.className = 'recuadro-ia absolute border-4 border-yellow-400 rounded-sm shadow-[0_0_10px_rgba(250,204,21,0.8)] pointer-events-none z-10';
+                    
+                    caja.style.left = rostro.box.x + 'px';
+                    caja.style.top = rostro.box.y + 'px';
+                    caja.style.width = rostro.box.width + 'px';
+                    caja.style.height = rostro.box.height + 'px';
+                    
+                    videoContainer.appendChild(caja);
+                });
+            }, 100); // Se repite cada 100 milisegundos
+        });
+
+        function detenerCamara() {
+            if (streamActivo) {
+                // Apagar la luz de la cámara
+                streamActivo.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+            }
+            if (bucleDeteccion) clearInterval(bucleDeteccion);
+            
+            // Limpiar interfaz
+            document.querySelectorAll('.recuadro-ia').forEach(caja => caja.remove());
+            video.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+            btnDetener.classList.add('hidden');
+            btnIniciar.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

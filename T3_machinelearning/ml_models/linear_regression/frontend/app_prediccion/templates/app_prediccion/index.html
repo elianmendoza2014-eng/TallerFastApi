@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tasador de viviendas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --basalto: #15120f;
+      --ceniza: #ede6dd;
+      --piedra: #9a8f84;
+      --linea: #2e2822;
+      --brasa: #e8622c;
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(232, 98, 44, 0.10), transparent 70%),
+        var(--basalto);
+      color: var(--ceniza);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 620px;
+      margin: 0 auto;
+      padding: clamp(48px, 12vh, 120px) 24px 40px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.6rem, 7vw, 3.8rem);
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
+    }
+
+    .intro {
+      max-width: 46ch;
+      color: var(--piedra);
+      font-size: 1.02rem;
+      margin-bottom: 56px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--piedra);
+      margin-bottom: 6px;
+    }
+
+    .campo {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px solid var(--linea);
+      transition: border-color 0.2s;
+    }
+    .campo:focus-within { border-color: var(--brasa); }
+
+    .campo input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--ceniza);
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 9vw, 4rem);
+      line-height: 1.2;
+      padding: 4px 0 8px;
+    }
+    .campo input::placeholder { color: #4a4137; }
+
+    .unidad {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.8rem;
+      color: var(--piedra);
+    }
+
+    button {
+      margin-top: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 28px;
+      background: var(--ceniza);
+      color: var(--basalto);
+      border: 0;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover { background: #fff; }
+    button:active { transform: scale(0.98); }
+
+    :focus-visible { outline: 2px solid var(--brasa); outline-offset: 3px; }
+
+    .resultado {
+      margin-top: 64px;
+      padding-top: 32px;
+      border-top: 1px solid var(--linea);
+      animation: aparece 0.5s ease-out both;
+    }
+    .resultado-detalle {
+      color: var(--piedra);
+      font-size: 0.95rem;
+    }
+    .resultado-detalle strong { color: var(--ceniza); font-weight: 500; }
+    .valor {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 10vw, 4.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--brasa);
+      margin: 8px 0 16px;
+      overflow-wrap: anywhere;
+    }
+    .nota {
+      max-width: 48ch;
+      font-size: 0.85rem;
+      color: var(--piedra);
+    }
+
+    .error {
+      margin-top: 28px;
+      padding-left: 14px;
+      border-left: 2px solid var(--brasa);
+      color: var(--ceniza);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      padding: 28px 24px 32px;
+      text-align: center;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--piedra);
+    }
+    footer p:first-child { color: var(--ceniza); }
+
+    @keyframes aparece {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .resultado { animation: none; }
+      button, .campo { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Estima el valor de tu vivienda</h1>
+    <p class="intro">
+      Ingresa el área en metros cuadrados y el modelo calcula un precio aproximado en pesos colombianos.
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <label for="area_m2">Área de la vivienda</label>
+      <div class="campo">
+        <input
+          type="text"
+          id="area_m2"
+          name="area_m2"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="85,5"
+          value="{{ area_m2|default:'' }}"
+          required
+        />
+        <span class="unidad">m²</span>
+      </div>
+      <button type="submit">Calcular valor</button>
+    </form>
+
+    {% if error %}
+      <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    {% if valor_formateado %}
+      <section class="resultado" aria-live="polite">
+        <p class="resultado-detalle">
+          Valor estimado para una vivienda de <strong>{{ area_m2 }} m²</strong>
+        </p>
+        <p class="valor">{{ valor_formateado }}</p>
+        <p class="nota">
+          Estimación generada con un modelo de regresión lineal. No reemplaza un avalúo profesional.
+        </p>
+      </section>
+    {% endif %}
+  </main>
+
+  <footer>
+    <p>Elian Mendoza Arango</p>
+    <p>Análisis y Desarrollo de Software</p>
+  </footer>
+</body>
+</html>
