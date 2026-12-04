@@ -311,6 +311,6 @@ if st.button("🔍 Realizar Diagnóstico Integral", width="stretch"):
 
 st.markdown(
     '<p class="aviso" style="text-align:center;margin-top:3rem;">'
-    "Yeison Eduardo Escobar Preciado<br>Análisis y Desarrollo de Software</p>",
+    "Elian Mendoza Arango<br>Análisis y Desarrollo de Software</p>",
     unsafe_allow_html=True,
 )
