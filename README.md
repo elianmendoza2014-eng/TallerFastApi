@@ -17,12 +17,22 @@
 
 ## Navegación
 
+- [Despliegues en la nube](#despliegues-en-la-nube)
 - [Chatbot](#chatbot)
 - [Computer Vision](#computer-vision)
 - [Random Forest](#random-forest)
 - [Regresión lineal](#regresión-lineal)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Autor](#autor)
+
+## Despliegues en la nube
+
+| Proyecto | Plataforma | Enlace |
+|---|---|---|
+| **Chatbot de Telegram** | Ejecución local | Requiere mantener el proceso activo |
+| **Random Forest** | Streamlit Community Cloud | [Abrir aplicación](https://tallerfastapi-hbzqjsyhklcxcljm92ng9d.streamlit.app/) |
+| **Regresión lineal (API)** | Railway | [Documentación `/docs`](https://linear-regression-api-production.up.railway.app/docs) |
+| **Regresión lineal (Interfaz)** | Railway | [Abrir aplicación](https://computer-vision-api-production-1ab3a4ed.up.railway.app) |
 
 ## Chatbot
 
@@ -82,6 +92,7 @@ Clasificador interactivo construido con Streamlit. Evalúa 34 variables clínica
 | **Modelo** | `RandomForestClassifier` de 200 árboles |
 | **Datos** | 5.000 registros sintéticos (70 % entrenamiento y 30 % prueba) |
 | **Tecnología** | Streamlit, scikit-learn, pandas, Plotly |
+| **Despliegue** | Streamlit Community Cloud — [Abrir aplicación](https://tallerfastapi-hbzqjsyhklcxcljm92ng9d.streamlit.app/) |
 
 <details>
 <summary>Ejecutar localmente</summary>
