@@ -44,57 +44,102 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python bot.py
-Computer Vision
-Sistema híbrido de detección facial. Procesa imágenes estáticas (rostros.webp) mediante OpenCV y un clasificador Haar en cascada (haarcascade_frontalface_default.xml) desde Python para generar la salida marcada (resultado.jpg), e incorpora una interfaz web con detección en tiempo real mediante cámara web usando face-api.js en el navegador.
+```
 
-Tecnología	Python, OpenCV, Jupyter Notebook, HTML5, Tailwind CSS, face-api.js
-Ejecución	Local
-Procesamiento de imagen en Python: Abre ml_models/computer_vision/main.ipynb y ejecuta las celdas para generar frontend/resultado.jpg.
+</details>
+
+## Computer Vision
+
+Sistema híbrido de detección facial. Procesa imágenes estáticas (`rostros.webp`) mediante OpenCV y un clasificador Haar en cascada (`haarcascade_frontalface_default.xml`) desde Python para generar la salida marcada (`resultado.jpg`), e incorpora una interfaz web con detección en tiempo real mediante cámara web usando `face-api.js` en el navegador.
+
+| | |
+|---|---|
+| **Tecnología** | Python, OpenCV, FastAPI, Jupyter Notebook, HTML5, Tailwind CSS, face-api.js |
+| **Ejecución** | API en Render (`/docs`) e Interfaz en Vercel |
+
+<details>
+<summary>Ejecutar localmente</summary>
+
+Procesamiento de imagen en Python: abre `ml_models/computer_vision/main.ipynb` y ejecuta las celdas para generar `frontend/resultado.jpg`.
 
 Visualización en interfaz web:
 
-PowerShell
+```powershell
 cd T3_machinelearning/ml_models/computer_vision/frontend
 python -m http.server 8080
-Abre http://localhost:8080 en tu navegador (o abre index.html directamente).
+```
 
-Random Forest
+Abre `http://localhost:8080` en tu navegador (o abre `index.html` directamente).
+
+</details>
+
+## Random Forest
+
 Clasificador interactivo construido con Streamlit. Evalúa 34 variables clínicas (signos vitales, factores de riesgo y síntomas) y estima la probabilidad de cinco diagnósticos: infarto, neumonía, gripe, ansiedad y gastroenteritis.
 
-Modelo	RandomForestClassifier de 200 árboles
-Datos	5.000 registros sintéticos (70 % entrenamiento y 30 % prueba)
-Tecnología	Streamlit, scikit-learn, pandas, Plotly
-Desde la carpeta T3_machinelearning en PowerShell:
+| | |
+|---|---|
+| **Modelo** | `RandomForestClassifier` de 200 árboles |
+| **Datos** | 5.000 registros sintéticos (70 % entrenamiento y 30 % prueba) |
+| **Tecnología** | Streamlit, scikit-learn, pandas, Plotly |
 
-PowerShell
+<details>
+<summary>Ejecutar localmente</summary>
+
+Desde la carpeta `T3_machinelearning` en PowerShell:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
 pip install -r ml_models/random_forest/requirements.txt
 python ml_models/random_forest/1.Crear_dataset.py
 python ml_models/random_forest/2.Entrenar_modelo.py
 streamlit run ml_models/random_forest/3.Predecir_enfermedad.py
-La aplicación abrirá en http://localhost:8501. Para detenerla, pulsa Ctrl+C.
+```
 
-[!IMPORTANT]
-Los datos utilizados son sintéticos y tienen fines exclusivamente académicos. No sustituyen el criterio ni el diagnóstico de un profesional de la salud.
+La aplicación abrirá en `http://localhost:8501`. Para detenerla, pulsa `Ctrl+C`.
 
-Regresión lineal
+</details>
+
+> [!IMPORTANT]
+> Los datos utilizados son sintéticos y tienen fines exclusivamente académicos. No sustituyen el criterio ni el diagnóstico de un profesional de la salud.
+
+## Regresión lineal
+
 Tasador de viviendas estructurado en dos servicios independientes: una interfaz web desarrollada en Django y una API en FastAPI que ejecuta el modelo predictivo. Recibe el área en metros cuadrados y estima el valor comercial en pesos colombianos (COP).
 
-Tecnología	Django, FastAPI, scikit-learn
-Ejecución	Local
-PowerShell
+| | |
+|---|---|
+| **Tecnología** | Django, FastAPI, scikit-learn |
+| **Despliegue** | Railway (servicios independientes para API y Frontend) |
+
+### Enlaces de despliegue (Railway)
+
+| Servicio | Descripción | Enlace |
+|---|---|---|
+| **Interfaz Web (Frontend - Django)** | Aplicación para ingresar el área en m² y calcular el valor estimado | [Abrir aplicación](https://computer-vision-api-production-1ab3a4ed.up.railway.app) |
+| **API Predictiva (Backend - FastAPI)** | Documentación interactiva Swagger UI del modelo predictivo | [Documentación `/docs`](https://linear-regression-api-production.up.railway.app/docs) |
+
+<details>
+<summary>Ejecutar localmente</summary>
+
+```powershell
 # Terminal 1: Backend (API)
-cd T3_machinelearning/ml_models/linear_regression/backend
+cd T3_machinelearning/ml_models/linear_regression/backend/model
 uvicorn main:app --reload --port 8000
 
 # Terminal 2: Frontend (Django)
 cd T3_machinelearning/ml_models/linear_regression/frontend
 python manage.py runserver
-[!NOTE]
-El valor calculado es una aproximación estadística y no reemplaza un avalúo inmobiliario profesional.
+```
 
-Estructura del repositorio
-Plaintext
+</details>
+
+> [!NOTE]
+> El valor calculado es una aproximación estadística y no reemplaza un avalúo inmobiliario profesional.
+
+## Estructura del repositorio
+
+```plaintext
 T3_machinelearning/
 ├── data_load/                             # Notebooks y scripts de carga de datos
 ├── ml_models/
@@ -105,6 +150,7 @@ T3_machinelearning/
 │   │   │   └── resultado.jpg              # Imagen procesada por OpenCV
 │   │   ├── haarcascade_frontalface_default.xml
 │   │   ├── main.ipynb                     # Notebook con detección en OpenCV
+│   │   ├── main.py                        # API FastAPI + OpenCV (Render)
 │   │   └── rostros.webp                   # Imagen de prueba original
 │   ├── linear_regression/
 │   │   ├── backend/                       # API con FastAPI y modelo entrenado
@@ -117,7 +163,9 @@ T3_machinelearning/
 │       ├── 3.Predecir_enfermedad.py
 │       └── requirements.txt
 └── README.md
-Autor
-Elián Mendoza Arango
+```
 
+## Autor
+
+**Elián Mendoza Arango**  
 Análisis y Desarrollo de Software — SENA
